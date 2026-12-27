@@ -7,6 +7,7 @@ Website company profile + katalog layanan & armada untuk **Sindu Trans**, rental
 - Halaman dinamis multi-slug: layanan, armada (detail per kendaraan), artikel/blog
 - **Admin panel** (`admin.php`): edit konten, upload logo/favicon, warna situs, SEO & schema LocalBusiness
 - Artikel panjang (~2.000 kata per layanan/armada) dengan toggle **"Selengkapnya"** di halaman detail & artikel
+- **Gambar di dalam artikel blog** (figure + keterangan, foto lokal Yogyakarta)
 - Logo wide transparan (275×80), logo varian terang untuk navbar gelap
 - Tombol **Chat WhatsApp** langsung ke 087829609156
 - SEO: meta dinamis, `sitemap.php`, `robots.txt`, schema.org LocalBusiness
@@ -19,6 +20,7 @@ Website company profile + katalog layanan & armada untuk **Sindu Trans**, rental
 ├── admin.php              # Admin panel
 ├── login.php / logout.php # Autentikasi admin
 ├── install.php            # Installer sekali-jalan (buat tabel + seed data)
+├── refresh-seed.php       # Sinkron artikel blog dari seed (jalankan sekali, lalu hapus)
 ├── config.php             # Koneksi database (edit sebelum install)
 ├── schema.sql             # Struktur tabel MySQL
 ├── inc/                   # Render halaman, helpers, warna situs

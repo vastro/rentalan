@@ -151,9 +151,34 @@ Solusi: upload **`assets/img/logo-wide-light.png`** (versi teks putih, emblem te
 berwarna) lewat **Admin → Pengaturan Situs → Logo & Favicon → Logo utama**.
 Bila lebih suka logo asli, biarkan saja — keduanya transparan.
 
+### 4.2 Gambar di Artikel Blog + Cara Menyinkronkan Artikel
+
+Artikel blog di paket kini menyertakan **foto di dalam isi artikel** (13 foto,
+`<figure>` + keterangan gambar): setiap artikel 1–2 foto, artikel rute wisata 3 foto
+(Prambanan, Borobudur, Malioboro, pantai Gunung Kidul). Foto memakai file lokal
+`assets/img/` — tidak ada lagi gambar dari URL luar, dan satu gambar lama yang
+memakai tautan CDN eksternal sudah diganti foto Malioboro lokal.
+
+**Situs yang sudah online (tanpa install ulang):**
+1. Upload 3 file berikut ke `public_html` (File Manager, timpa yang lama):
+   - **`seed/seed_content.php`** — konten artikel terbaru beserta gambar
+   - **`refresh-seed.php`** — utilitas sinkronisasi (file baru)
+   - **`assets/css/style-extra.css`** — gaya tampilan gambar di artikel
+2. Buka **`https://domain-anda.com/refresh-seed.php`** sekali — isi artikel di
+   database akan ditimpa dengan versi terbaru (yang sudah bergambar).
+3. Segarkan situs (Ctrl+F5), cek beberapa halaman artikel.
+4. **Hapus `refresh-seed.php` dari server** setelah selesai.
+
+> Catatan: refresh-seed hanya menyentuh **artikel blog** (layanan, armada, dan
+> pengaturan yang pernah Anda edit di admin tidak berubah). Bila Anda pernah
+> mengedit isi artikel tertentu lewat admin, isi editan itu akan kembali ke
+> versi paket — salin dulu bila perlu.
+
+
 ## 5. Setelah Instalasi — Checklist
 
 - [ ] `install.php` sudah dihapus
+- [ ] `refresh-seed.php` juga dihapus (bila pernah dipakai)
 - [ ] Password admin sudah diganti
 - [ ] Logo, favicon, dan **ukuran logonya** (bawaan wide 275×80) sudah dicek di admin — ganti bila perlu
 - [ ] **Warna situs** sudah dicek/disesuaikan di admin (bawaan oranye–biru Sindu Trans)
