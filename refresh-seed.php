@@ -1,10 +1,15 @@
 <?php
-/* Refresh-seed Sindu Trans — perbarui isi ARTIKEL BLOG di database
-   dari seed/seed_content.php (mis. setelah menambah gambar di artikel).
-   Buka https://domain-anda.com/refresh-seed.php SEKALI, cek hasilnya,
-   lalu HAPUS file ini dari server.
-   Catatan: body artikel di database DITIMPA versi seed —
-   edit yang Anda lakukan manual di admin untuk artikel lama akan diganti. */
+/* =====================================================================
+   PERBAIKI & SINKRONKAN SITUS SINDU TRANS — alat perbaikan sekali-pakai.
+   Buka https://rentalanjogja.com/refresh-seed.php SEKALI di browser:
+   1) Sinkronkan isi artikel blog di database dengan paket terbaru
+      (termasuk gambar di dalam artikel);
+   2) Periksa kelengkapan berkas situs di server (admin, helper, CSS)
+      + apakah folder uploads/ bisa menenerima unggahan gambar dari admin.
+   Setelah semua beres: HAPUS file ini dari server.
+   Catatan: body artikel seed di database DITIMPA versi seed —
+   edit manual Anda untuk 10 artikel bawaan akan diganti.
+   ===================================================================== */
 declare(strict_types=1);
 define('BASE_PATH', __DIR__);
 require __DIR__ . '/config.php';
@@ -13,6 +18,8 @@ require __DIR__ . '/inc/helpers.php';
 $log = [];
 $done = false;
 $fail = '';
+$missingImg = [];
+$uploadsOk = null;
 
 try {
     $pdo = db();
@@ -39,11 +46,42 @@ try {
             $nIns++;
             $log[] = 'Ditambahkan: <b>' . e($r['title']) . '</b> <small>(' . e($r['slug']) . ')</small>';
         }
+        /* kumpulkan gambar yang dirujuk artikel untuk dicek keberadaan filenya */
+        if (preg_match_all('#<img[^>]*?src="([^"]+)"#i', (string) $r['body'], $mm)) {
+            foreach ($mm[1] as $src) {
+                if (preg_match('~^(https?://|/)~i', $src)) continue;
+                if (!is_file(BASE_PATH . '/' . ltrim($src, '/'))) $missingImg[] = $src;
+            }
+        }
     }
     $log[] = 'Total: ' . $nUpd . ' artikel diperbarui, ' . $nIns . ' artikel baru.';
     $done = true;
+
+    /* folder uploads (tempat gambar yang diunggah dari admin) */
+    $upDir = BASE_PATH . '/uploads';
+    if (!is_dir($upDir)) @mkdir($upDir, 0755, true);
+    $uploadsOk = is_dir($upDir) && is_writable($upDir);
 } catch (Throwable $e) {
     $fail = $e->getMessage();
+}
+
+/* Pemeriksaan kelengkapan berkas situs di server */
+$fileChecks = [
+    'inc/helpers.php'            => 'Fungsi inti (img, url, article_body_html)',
+    'inc/render.php'             => 'Template front + skrip halaman',
+    'inc/render-detail.php'      => 'Template halaman detail',
+    'admin.php'                  => 'Admin panel + tombol upload gambar editor',
+    'assets/css/style.css'       => 'CSS utama',
+    'assets/css/style-extra.css' => 'CSS tambahan (gambar artikel, lipatan)',
+    'assets/css/admin.css'       => 'CSS admin (toolbar editor)',
+    'seed/seed_content.php'      => 'Isi artikel bawaan',
+];
+$fileRows = [];
+foreach ($fileChecks as $path => $ket) {
+    $full = BASE_PATH . '/' . $path;
+    $ok = is_file($full);
+    $when = $ok ? date('d M Y H:i', (int) filemtime($full)) : '—';
+    $fileRows[] = [$path, $ket, $ok, $when];
 }
 $fav = function_exists('s') ? s('favicon') : '';
 ?><!DOCTYPE html>
@@ -51,7 +89,7 @@ $fav = function_exists('s') ? s('favicon') : '';
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Refresh Artikel — Sindu Trans</title>
+<title>Perbaiki &amp; Sinkronkan Situs — Sindu Trans</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="<?= e($fav) ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,9 +97,9 @@ $fav = function_exists('s') ? s('favicon') : '';
 <link rel="stylesheet" href="assets/css/admin.css">
 </head>
 <body class="login-body">
-<div class="login-card" style="width:min(560px,94%)">
+<div class="login-card" style="width:min(640px,96%)">
   <div class="login-brand">
-    <h1>Refresh Artikel Blog <small><?= $done ? 'berhasil' : 'gagal' ?></small></h1>
+    <h1>Perbaiki &amp; Sinkronkan Situs <small><?= $done ? 'berhasil' : 'gagal' ?></small></h1>
   </div>
   <?php if ($fail): ?>
     <div class="alert err">Gagal: <code><?= e($fail) ?></code></div>
@@ -71,13 +109,40 @@ $fav = function_exists('s') ? s('favicon') : '';
     <ul style="font-size:.9rem;margin:0 0 14px 18px">
       <?php foreach ($log as $l): ?><li><?= $l ?></li><?php endforeach; ?>
     </ul>
-    <ol style="font-size:.9rem;margin:0 0 16px 18px">
-      <li>Periksa hasilnya di halaman <a href="index.php">artikel situs</a>.</li>
+
+    <h3 style="margin:18px 0 8px">Pemeriksaan berkas situs</h3>
+    <table class="tbl" style="font-size:.85rem">
+      <thead><tr><th>Berkas</th><th>Fungsi</th><th>Status</th><th>Terakhir diubah</th></tr></thead>
+      <tbody>
+        <?php foreach ($fileRows as [$path, $ket, $ok, $when]): ?>
+        <tr>
+          <td><code><?= e($path) ?></code></td>
+          <td><?= e($ket) ?></td>
+          <td><?= $ok ? '<b style="color:#15803d">✓ ada</b>' : '<b style="color:#b91c1c">✗ TIDAK ADA</b>' ?></td>
+          <td><?= e($when) ?></td>
+        </tr>
+        <?php endforeach; ?>
+        <tr>
+          <td><code>uploads/</code></td>
+          <td>Folder gambar unggahan admin</td>
+          <td><?= $uploadsOk ? '<b style="color:#15803d">✓ bisa ditulis</b>' : '<b style="color:#b91c1c">⚠ tidak bisa ditulis (chmod 755)</b>' ?></td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+    <?php if ($missingImg): ?>
+      <div class="alert err" style="margin-top:12px">Gambar berikut dirujuk artikel tetapi filenya tidak ada di server:<br>
+        <?php foreach (array_unique($missingImg) as $m): ?><code><?= e($m) ?></code> <?php endforeach; ?>
+        <br>Upload folder <code>assets/img/</code> dari paket terbaru.</div>
+    <?php endif; ?>
+
+    <ol style="font-size:.9rem;margin:16px 0 16px 18px">
+      <li>Periksa hasilnya di halaman <a href="index.php" target="_blank">artikel situs</a> (tekan Ctrl+F5 agar cache browser segar).</li>
       <li><b style="color:#b91c1c">HAPUS FILE refresh-seed.php DARI SERVER</b> setelah selesai.</li>
     </ol>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <a class="btn btn-primary" href="index.php">Lihat Situs</a>
-      <a class="btn mini" href="admin.php">Masuk Admin Panel</a>
+      <a class="btn btn-primary" href="index.php" target="_blank">Lihat Situs</a>
+      <a class="btn mini" href="admin.php" target="_blank">Masuk Admin Panel</a>
     </div>
   <?php endif; ?>
 </div>

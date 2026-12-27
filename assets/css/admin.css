@@ -111,6 +111,9 @@ textarea{resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-
 .rt-toolbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font-size:.8rem;font-weight:600;color:var(--navy);cursor:pointer;font-family:inherit}
 .rt-toolbar button:hover{border-color:var(--accent);color:var(--accent-dark);background:#fff7f2}
 .rt-toolbar .rt-html{margin-left:auto;background:var(--navy);color:#fff;border-color:var(--navy)}
+/* tombol upload gambar editor — dibuat menonjol agar mudah ditemukan */
+.rt-toolbar .rt-img{background:#fff4ec;border-color:#ffd9bd;color:var(--accent-dark);font-weight:700}
+.rt-toolbar .rt-img:hover{background:#ffe9d6;border-color:var(--accent)}
 .rt-toolbar .rt-count{font-size:.75rem;color:var(--muted);margin-left:10px}
 .rt-view{min-height:260px;max-height:520px;overflow-y:auto;border:1.5px solid var(--line);border-radius:0 0 10px 10px;background:#fff;padding:16px 18px;font-size:.92rem;line-height:1.65;color:#1c2a42}
 .rt-view:focus{outline:0;border-color:var(--accent)}

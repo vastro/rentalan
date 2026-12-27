@@ -214,7 +214,9 @@ footer a:hover{color:var(--gold)}
 .wa-float:hover{transform:translateY(-3px)}
 .wa-float svg{width:22px;height:22px}
 /* ===== reveal ===== */
-.reveal{opacity:0;transform:translateY(26px);transition:.7s cubic-bezier(.22,.61,.36,1)}
+.reveal{transition:.7s cubic-bezier(.22,.61,.36,1)}
+/* hanya sembunyikan saat JS hidup (html.js) — tanpa JS konten langsung terlihat */
+html.js .reveal:not(.on){opacity:0;transform:translateY(26px)}
 .reveal.on{opacity:1;transform:none}
 /* ===== responsive ===== */
 @media(max-width:960px){

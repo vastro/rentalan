@@ -112,15 +112,23 @@ function img(string $path): string {
     return $u;
 }
 
-/** HTML isi artikel: path gambar relatif (src="assets/...") dijadikan absolut
-    + cache-buster agar gambar selalu tampil di URL mana pun (detail, subfolder, admin). */
+/** HTML isi artikel: path gambar relatif (src="assets/...", src='uploads/...', atau src tanpa kutip)
+    dijadikan absolut + cache-buster agar gambar selalu tampil di URL mana pun (detail, subfolder, admin).
+    Src absolut (http/https, /root, data:) dibiarkan apa adanya. */
 function article_body_html(string $html): string {
     if ($html === '' || !str_contains($html, '<img')) return $html;
-    return preg_replace_callback('#(<img[^>]*?\ssrc=")([^"]+)("#)i', function ($m) {
-        $src = $m[2];
-        if (preg_match('#^(https?://|/)#', $src)) return $m[1] . $src . $m[3];
+    $fix = function (array $m): string {
+        $src = trim($m[2]);
+        if ($src === '' || preg_match('~^(https?://|/|data:)~i', $src)) return $m[0];
         return $m[1] . img($src) . $m[3];
-    }, $html);
+    };
+    /* src="..." (bentuk paling umum, dipakai seed & editor admin) */
+    $out = preg_replace_callback('#(<img[^>]*?\ssrc\s*=\s*")([^"]+)(")#i', $fix, $html);
+    /* src='...' — hasil tempel dari beberapa editor */
+    if (is_string($out)) $out = preg_replace_callback("#(<img[^>]*?\ssrc\s*=\s*')([^']+)(')#i", $fix, $out);
+    /* src=... tanpa kutip */
+    if (is_string($out)) $out = preg_replace_callback('#(<img[^>]*?\ssrc\s*=\s*)([a-z0-9_\-./]+)([\s>])#i', $fix, $out);
+    return is_string($out) ? $out : $html;
 }
 
 /** Ukuran logo (px) dari setting — tinggi 20–120, lebar 60–600, agar layout tidak rusak. */

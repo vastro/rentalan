@@ -119,7 +119,9 @@ define('BASE_URL', '/sindu');
 
 **Editor teks kaya** — artikel layanan, armada, blog, dan teks profil kini memakai
 editor visual bergaya Word (B, I, H2, H3, daftar poin, tautan, undo/redo, hitungan
-kata) tanpa perlu menulis HTML. Tombol **HTML** tersedia bila ingin mode kode.
+kata) tanpa perlu menulis HTML. Tombol **Gambar** mengunggah foto dari komputer;
+gambar juga bisa **di-tempel (Ctrl+V)** langsung dari clipboard atau **ditarik-lepas**
+ke editor. Tombol **HTML** tersedia bila ingin mode kode.
 
 **Toggle "Selengkapnya"** — hanya di **halaman artikel**: artikel panjang pada halaman
 detail layanan, detail armada, detail blog/artikel, dan profil Tentang Kami dilipat
@@ -159,20 +161,9 @@ Artikel blog di paket kini menyertakan **foto di dalam isi artikel** (13 foto,
 `assets/img/` — tidak ada lagi gambar dari URL luar, dan satu gambar lama yang
 memakai tautan CDN eksternal sudah diganti foto Malioboro lokal.
 
-**Situs yang sudah online (tanpa install ulang):**
-1. Upload 8 file berikut ke `public_html` (File Manager, timpa yang lama):
-   - **`seed/seed_content.php`** — konten artikel terbaru beserta gambar
-   - **`refresh-seed.php`** — utilitas sinkronisasi (file baru)
-   - **`assets/css/style-extra.css`** — gaya gambar di artikel + lipatan aman
-   - **`assets/css/admin.css`** — gaya gambar di editor admin
-   - **`admin.php`** — tombol Edit diperbaiki + tombol Gambar (upload) di editor
-   - **`inc/helpers.php`** — path gambar artikel dibuat absolut (anti rusak)
-   - **`inc/render.php`** — lipatan "Selengkapnya" tidak memotong gambar di tengah
-   - **`inc/render-detail.php`** — gambar artikel selalu tampil di halaman detail
-2. Buka **`https://domain-anda.com/refresh-seed.php`** sekali — isi artikel di
-   database akan ditimpa dengan versi terbaru (yang sudah bergambar).
-3. Segarkan situs (Ctrl+F5), cek beberapa halaman artikel.
-4. **Hapus `refresh-seed.php` dari server** setelah selesai.
+**Situs yang sudah online (tanpa install ulang):** ikuti langkah perbaikan lengkap
+di **bagian 4.4** — upload paket terbaru (semua file KECUALI `config.php`), lalu buka
+`refresh-seed.php` sekali untuk menyinkronkan isi artikel.
 
 > Catatan: refresh-seed hanya menyentuh **artikel blog** (layanan, armada, dan
 > pengaturan yang pernah Anda edit di admin tidak berubah). Bila Anda pernah
@@ -201,9 +192,50 @@ pengeditan tingkat lanjut. Bila Anda menekan **Simpan** saat isi masih kosong,
 muncul konfirmasi dulu — mencegah isi artikel terhapus tanpa sengaja.
 
 **Mengembalikan 10 artikel standar yang isinya hilang/berkurang:** jalankan
-`refresh-seed.php` sekali (lihat bagian 4.2 langkah 2–4). Artikel yang hilang
+`refresh-seed.php` sekali (lihat bagian 4.4 langkah 2–4). Artikel yang hilang
 dibuat ulang, isi artikel lama ditimpa versi lengkap yang sudah bergambar.
 Artikel duplikat hasil salah simpan bisa dihapus di daftar Artikel.
+
+### 4.4 Perbaikan 27 Des 2025 — Upload Gambar Admin & Halaman Detail Artikel
+
+**Gejala yang dilaporkan:**
+1. Tidak bisa menambahkan gambar di admin (tidak ada tombol Gambar / upload gagal).
+2. Halaman detail artikel (`/mengapa-yogyakarta-…html`) tampil **kosong putih di
+   bawah judul** — isi artikel dan gambar tidak muncul.
+
+**Akar masalah:** berkas di server **tidak lengkap / versi tercampur**. Update
+sebelumnya hanya mengganti sebagian file, sehingga: admin masih versi lama (tanpa
+tombol Gambar), `helpers.php` lama berjumpa `render-detail.php` baru → halaman
+berhenti dirender di tengah jalan (putih di bawah hero), dan isi artikel di
+database belum tersinkron.
+
+**Yang diperbaiki di paket ini:**
+- **Halaman tidak pernah blank lagi** — animasi reveal hanya menyembunyikan
+  konten saat JavaScript hidup (`html.js`), lipatan "Selengkapnya" dibuat oleh JS
+  (tanpa JS artikel tampil penuh), dan semua skrip halaman dibungkus try/catch
+  sehingga satu fitur yang gagal tidak mematikan fitur lain.
+- **Jaring pengaman versi** — `render.php` kini mendefinisikan `article_body_html`
+  sendiri bila `helpers.php` di server masih lama: halaman tetap tampil (bukan
+  error), lalu membaik sendiri setelah semua file ter-upload.
+- **Editor admin makin tahan banting** — hasil upload yang gagal/sesi habis
+  kini memberi pesan jelas (bukan diam saja), gambar bisa disisipkan lewat tombol
+  **Gambar**, **Ctrl+V**, atau **tarik-lepas**; daftar artikel punya kolom **Isi**
+  (✓ terisi / ⚠ KOSONG) agar isi yang terhapus terlihat cepat.
+- **`refresh-seed.php` jadi alat perbaikan sekali-klik** — selain menyinkronkan
+  artikel, ia juga memeriksa kelengkapan 8 berkas penting di server, keberadaan
+  semua file gambar yang dirujuk artikel, dan apakah folder `uploads/` bisa ditulis
+  (syarat upload gambar dari admin berhasil).
+
+**Langkah perbaikan (wajib LENGKAP, jangan sebagian):**
+1. Upload **semua file & folder dari paket terbaru** ke `public_html` dan timpa
+   yang lama — **KECUALI `config.php`** (jangan ditimpa; berisi kredensial database
+   Anda). Pastikan folder `inc/`, `assets/`, `seed/` ikut ter-upload isinya.
+2. Buka **`https://rentalanjogja.com/refresh-seed.php`** sekali. Semua baris
+   berkas harus ✓ ada; bila ada yang ✗, upload ulang file itu lalu buka lagi.
+3. Tekan **Ctrl+F5** di halaman artikel yang bermasalah — isi dan gambar kembali.
+4. Cek **Admin → Artikel → Edit** — tombol **Gambar** kini ada di toolbar; gambar
+   tersimpan ke `uploads/` dan langsung tampil di halaman detail.
+5. **Hapus `refresh-seed.php` dari server** setelah semua beres.
 
 ## 5. Setelah Instalasi — Checklist
 

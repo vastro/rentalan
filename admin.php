@@ -513,12 +513,13 @@ elseif ($tab === 'armada' && !isset($_GET['edit'])): $rows = db()->query('SELECT
 elseif ($tab === 'artikel' && !isset($_GET['edit'])): $rows = db()->query('SELECT * FROM articles ORDER BY id DESC')->fetchAll(); ?>
   <div class="list-head"><h2>Artikel</h2><a class="btn btn-primary" href="admin.php?tab=artikel&edit=0">+ Tambah Artikel</a></div>
   <table class="tbl">
-    <thead><tr><th>Judul</th><th>Slug URL</th><th>Tampil</th><th>Aksi</th></tr></thead>
+    <thead><tr><th>Judul</th><th>Slug URL</th><th>Isi</th><th>Tampil</th><th>Aksi</th></tr></thead>
     <tbody>
     <?php foreach ($rows as $r): ?>
       <tr>
         <td><b><?= e($r['title']) ?></b></td>
         <td><a href="<?= e(url($r['slug'])) ?>" target="_blank">/<?= e($r['slug']) ?> ↗</a></td>
+        <td><?= mb_strlen(trim((string) $r['body'])) > 40 ? '<b style="color:#15803d">✓ terisi</b>' : '<b style="color:#b91c1c">⚠ KOSONG</b>' ?></td>
         <td><?= $r['published'] ? 'Ya' : 'Draf' ?></td>
         <td class="acts">
           <a class="btn mini" href="admin.php?tab=artikel&edit=<?= (int) $r['id'] ?>">Edit</a>
@@ -602,35 +603,62 @@ document.querySelectorAll('.rt').forEach(wrap => {
       htmlBtn.textContent = 'HTML';
     }
   });
-  /* Upload gambar dari komputer → tersimpan di uploads/ → disisipkan sebagai <figure> */
+  /* Upload gambar dari komputer (tombol, tempel Ctrl+V, atau tarik-lepas) →
+     tersimpan di uploads/ → disisipkan sebagai <figure> siap gaya artikel. */
   const imgBtn = wrap.querySelector('.rt-img');
   const imgFile = wrap.querySelector('.rt-imgfile');
+  const insertImage = url => {
+    view.focus();
+    const html = '<figure><img src="' + url + '" class="a-img" alt="gambar artikel" loading="lazy"><figcaption>Keterangan gambar — klik untuk mengedit</figcaption></figure>';
+    let ok = false;
+    try { ok = document.execCommand('insertHTML', false, html); } catch (e) {}
+    if (!ok) view.insertAdjacentHTML('beforeend', html);
+    sync();
+  };
+  const uploadFile = file => {
+    if (!file) return;
+    const oldLabel = imgBtn ? imgBtn.textContent : '';
+    if (imgBtn) imgBtn.textContent = 'Mengunggah…';
+    const csrfEl = (wrap.closest('form') || document).querySelector('input[name="csrf"]');
+    const fd = new FormData();
+    fd.append('action', 'upload_image');
+    fd.append('csrf', csrfEl ? csrfEl.value : '');
+    fd.append('image_file', file);
+    fetch('admin.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(r => r.text().then(t => ({ st: r.status, t })))
+      .then(({ st, t }) => {
+        if (imgBtn) imgBtn.textContent = oldLabel;
+        let j = null;
+        try { j = JSON.parse(t); } catch (e) {}
+        if (j && j.ok) { insertImage(j.url); return; }
+        alert(st === 403
+          ? 'Sesi login tidak valid — muat ulang halaman (F5) lalu coba lagi.'
+          : ((j && j.err) || ('Upload gambar gagal (kode ' + st + '). Gunakan PNG/JPG/WebP maksimal 3MB.')));
+      })
+      .catch(() => {
+        if (imgBtn) imgBtn.textContent = oldLabel;
+        alert('Upload gambar gagal — periksa koneksi internet lalu coba lagi.');
+      });
+  };
   if (imgBtn && imgFile) {
     imgBtn.addEventListener('click', ev => { ev.preventDefault(); imgFile.click(); });
-    imgFile.addEventListener('change', () => {
-      const file = imgFile.files[0];
-      imgFile.value = '';
-      if (!file) return;
-      const old = imgBtn.textContent;
-      imgBtn.textContent = 'Mengunggah…';
-      const csrfEl = (wrap.closest('form') || document).querySelector('input[name="csrf"]');
-      const fd = new FormData();
-      fd.append('action', 'upload_image');
-      fd.append('csrf', csrfEl ? csrfEl.value : '');
-      fd.append('image_file', file);
-      fetch('admin.php', { method: 'POST', body: fd, credentials: 'same-origin' })
-        .then(r => r.json())
-        .then(j => {
-          imgBtn.textContent = old;
-          if (!j.ok) { alert(j.err || 'Upload gambar gagal.'); return; }
-          view.focus();
-          const html = '<figure><img src="' + j.url + '" class="a-img" alt="gambar artikel"><figcaption>Keterangan gambar — klik untuk mengedit</figcaption></figure>';
-          if (!document.execCommand('insertHTML', false, html)) view.insertAdjacentHTML('beforeend', html);
-          sync();
-        })
-        .catch(() => { imgBtn.textContent = old; alert('Upload gambar gagal — periksa koneksi lalu coba lagi.'); });
-    });
+    imgFile.addEventListener('change', () => { const f = imgFile.files[0]; imgFile.value = ''; uploadFile(f); });
   }
+  /* Tempel (Ctrl+V) gambar langsung dari clipboard */
+  view.addEventListener('paste', ev => {
+    const fs = ev.clipboardData && ev.clipboardData.files;
+    if (!fs || !fs.length) return;
+    const f = Array.prototype.find.call(fs, x => x.type && x.type.indexOf('image/') === 0);
+    if (f) { ev.preventDefault(); uploadFile(f); }
+  });
+  /* Tarik-lepas berkas gambar ke editor */
+  view.addEventListener('dragover', ev => ev.preventDefault());
+  view.addEventListener('drop', ev => {
+    const fs = ev.dataTransfer && ev.dataTransfer.files;
+    if (!fs || !fs.length) return;
+    const f = Array.prototype.find.call(fs, x => x.type && x.type.indexOf('image/') === 0);
+    if (f) { ev.preventDefault(); uploadFile(f); }
+  });
   const form = wrap.closest('form');
   if (form) form.addEventListener('submit', ev => {
     sync();

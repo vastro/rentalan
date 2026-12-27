@@ -1,6 +1,12 @@
 <?php
 /* Template front (bagian 1): head, header, footer, beranda, halaman daftar. */
 
+/* Jaring pengaman versi: bila di server masih ada helpers.php lama (tanpa fungsi
+   article_body_html), halaman detail TIDAK BOLEH error fatal — tampilkan HTML apa adanya. */
+if (!function_exists('article_body_html')) {
+    function article_body_html(string $html): string { return $html; }
+}
+
 function page_start(array $o): void {
     $title = $o['title'] ?? s('site_title');
     $desc  = $o['desc']  ?? (s('meta_description') ?: 'Sindu Trans menyewakan mobil lepas kunci mulai Rp 250rb/hari, motor mulai Rp 70rb/hari, dan penginapan mulai Rp 150rb/malam di Yogyakarta.');
@@ -130,64 +136,106 @@ function page_end(): void {
   </div>
 </footer>
 <script>
-document.getElementById('year').textContent = new Date().getFullYear();
-const burger = document.getElementById('burger');
-const navLinks = document.getElementById('navLinks');
-burger.addEventListener('click', () => navLinks.classList.toggle('open'));
-/* Toggle "selengkapnya" artikel panjang di halaman detail & profil — tombol hanya muncul bila artikel terlipat.
-   Pemangkasan aman: batas lipatan digeser ke bawah blok terakhir yang muat penuh,
-   agar gambar (figure) tidak pernah terpotong di tengah oleh lipatan + gradasi. */
-document.querySelectorAll('.article-fold').forEach(w => {
-  const el = w.querySelector('section.foldable');
-  const btn = w.querySelector('.fold-more .more-toggle');
-  if (!el || !btn) return;
-  const body = el.querySelector('.article-body');
-  if (body && el.scrollHeight > 460) {
-    let cut = 0, lastImg = false;
-    body.querySelectorAll(':scope > *').forEach(ch => {
-      const bottom = ch.offsetTop + ch.offsetHeight;
-      if (bottom <= 436) { cut = bottom; lastImg = !!(ch.querySelector && ch.querySelector('img')) || ch.tagName === 'IMG'; }
-    });
-    if (cut > 120) {
-      el.style.maxHeight = (cut + 8) + 'px';
-      if (lastImg) el.classList.add('fade-soft');
-    }
+/* html.js: CSS hanya menyembunyikan .reveal saat JS hidup — tanpa/gagal JS, semua konten tetap terlihat. */
+document.documentElement.classList.add('js');
+
+/* 1) Animasi reveal — dijalankan paling awal & dibungkus try agar tak pernah mematikan skrip lain. */
+try {
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('on'); io.unobserve(en.target); } });
+    }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('on'));
   }
-  if (el.scrollHeight > el.clientHeight + 4) {
-    btn.hidden = false;
+} catch (e) {
+  document.querySelectorAll('.reveal').forEach(el => el.classList.add('on'));
+}
+
+/* 2) Tahun footer */
+try { const y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear(); } catch (e) {}
+
+/* 3) Menu ponsel */
+try {
+  const burger = document.getElementById('burger');
+  const navLinks = document.getElementById('navLinks');
+  if (burger && navLinks) {
+    burger.addEventListener('click', () => navLinks.classList.toggle('open'));
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+  }
+} catch (e) {}
+
+/* 4) Toggle "Selengkapnya" — tombol muncul hanya bila artikel benar-benar terlipat.
+      Pemangkasan aman: batas lipatan digeser ke bawah blok terakhir yang muat penuh,
+      agar gambar (figure) tidak pernah terpotong di tengah oleh lipatan + gradasi.
+      Lipatan dibuat oleh JS: tanpa/gagal JS artikel tampil penuh (tidak ada konten hilang). */
+try {
+  document.querySelectorAll('.article-fold').forEach(w => {
+    const el = w.querySelector('section.foldable');
+    const btn = w.querySelector('.fold-more .more-toggle');
+    if (!el || !btn) return;
+    const body = el.querySelector('.article-body');
+    const measure = () => {
+      if (el.classList.contains('open')) return;
+      const full = el.scrollHeight;
+      if (full > 460) {
+        let cut = 0, lastImg = false;
+        if (body) body.querySelectorAll(':scope > *').forEach(ch => {
+          const bottom = ch.offsetTop + ch.offsetHeight;
+          if (bottom <= 436) { cut = bottom; lastImg = !!(ch.querySelector && ch.querySelector('img')) || ch.tagName === 'IMG'; }
+        });
+        el.classList.add('folded');
+        el.style.maxHeight = (cut > 120 ? cut + 8 : 460) + 'px';
+        if (lastImg) el.classList.add('fade-soft');
+        btn.hidden = false;
+      } else {
+        el.classList.remove('folded');
+        el.classList.remove('fade-soft');
+        el.style.maxHeight = '';
+        btn.hidden = true;
+      }
+    };
+    measure();
+    window.addEventListener('load', measure);
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(measure).catch(() => {}); }
     btn.addEventListener('click', () => {
       const open = el.classList.toggle('open');
-      btn.textContent = open ? 'Tutup ↑' : 'Selengkapnya ↓';
+      if (open) { el.style.maxHeight = ''; btn.textContent = 'Tutup ↑'; }
+      else { btn.textContent = 'Selengkapnya ↓'; measure(); }
     });
-  }
-});
-navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
-const bar = document.getElementById('progress');
-window.addEventListener('scroll', () => {
-  const h = document.documentElement;
-  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
-  bar.style.width = pct + '%';
-});
-const sections = document.querySelectorAll('section[id]');
-if (sections.length > 1) {
-  const linkMap = {};
-  document.querySelectorAll('.nav-links a').forEach(a => { const p = a.getAttribute('href').split('/').pop(); linkMap[p] = a; });
-  window.addEventListener('scroll', () => {
-    let cur = '';
-    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 140) cur = s.id; });
-    Object.values(linkMap).forEach(a => a.classList.remove('active'));
-    if (cur && linkMap[cur]) linkMap[cur].classList.add('active');
   });
-}
-const io = new IntersectionObserver(entries => {
-  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('on'); io.unobserve(en.target); } });
-}, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-if (!('IntersectionObserver' in window)) document.querySelectorAll('.reveal').forEach(el => el.classList.add('on'));
-(function(){
+} catch (e) {}
+
+/* 5) Bar progres baca */
+try {
+  const bar = document.getElementById('progress');
+  if (bar) window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }, { passive: true });
+} catch (e) {}
+
+/* 6) Sorot menu sesuai bagian yang terlihat */
+try {
+  const sections = document.querySelectorAll('section[id]');
+  if (sections.length > 1) {
+    const linkMap = {};
+    document.querySelectorAll('.nav-links a').forEach(a => { const p = a.getAttribute('href').split('/').pop(); linkMap[p] = a; });
+    window.addEventListener('scroll', () => {
+      let cur = '';
+      sections.forEach(s => { if (window.scrollY >= s.offsetTop - 140) cur = s.id; });
+      Object.values(linkMap).forEach(a => a.classList.remove('active'));
+      if (cur && linkMap[cur]) linkMap[cur].classList.add('active');
+    }, { passive: true });
+  }
+} catch (e) {}
+
+/* 7) Form booking → WhatsApp */
+try {
   const f = document.getElementById('bookingForm');
-  if (!f) return;
-  f.addEventListener('submit', function (e) {
+  if (f) f.addEventListener('submit', function (e) {
     e.preventDefault();
     const g = id => (document.getElementById(id) || {}).value || '';
     const text = 'Halo Sindu Trans, saya ingin memesan:%0A%0ANama: ' + encodeURIComponent(g('nama').trim())
@@ -197,7 +245,7 @@ if (!('IntersectionObserver' in window)) document.querySelectorAll('.reveal').fo
       + '%0ARencana: ' + encodeURIComponent((g('pesan') || '-').trim());
     window.open('https://wa.me/' + <?= json_encode(wa_number()) ?> + '?text=' + text, '_blank');
   });
-})();
+} catch (e) {}
 </script>
 </body>
 </html>

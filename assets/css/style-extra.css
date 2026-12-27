@@ -54,13 +54,16 @@ header nav{height:auto;min-height:74px;padding:9px 0}
 .card.post .post-link{display:flex;flex-direction:column;gap:10px;color:inherit}
 .card.post .post-link:hover h3{color:var(--accent-dark)}
 
-/* artikel panjang di halaman detail & profil: dilipat dengan tombol Selengkapnya */
-section.foldable{position:relative;max-height:460px;overflow:hidden}
-section.foldable.open{max-height:none;overflow:visible}
-section.foldable::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(rgba(245,247,251,0),var(--bg) 82%);pointer-events:none}
+/* artikel panjang di halaman detail & profil: dilipat dengan tombol Selengkapnya.
+   Lipatan dibuat oleh JS via class .folded — tanpa/gagal JS artikel tampil penuh,
+   jadi konten tidak pernah hilang hanya karena skrip tidak jalan. */
+section.foldable{position:relative}
+section.foldable.folded{max-height:460px;overflow:hidden}
+section.foldable.open{max-height:none!important;overflow:visible}
+section.foldable.folded::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(rgba(245,247,251,0),var(--bg) 82%);pointer-events:none}
 section.foldable.open::after{display:none}
 /* lipatan berakhir tepat di bawah foto → gradasi pendek agar foto tidak tampak terpotong */
-section.foldable.fade-soft::after{height:56px;background:linear-gradient(rgba(245,247,251,0),var(--bg) 90%)}
+section.foldable.folded.fade-soft::after{height:56px;background:linear-gradient(rgba(245,247,251,0),var(--bg) 90%)}
 .fold-more{text-align:center;margin-top:16px}
 
 .center-cta{display:flex;justify-content:center;margin-top:36px}
@@ -105,9 +108,11 @@ section.foldable.fade-soft::after{height:56px;background:linear-gradient(rgba(24
 }
 
 /* reveal default aman */
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+/* reveal: konten hanya disembunyikan saat JS hidup (html.js) — tanpa/gagal JS konten langsung tampil */
+.reveal{transition:opacity .6s,transform .6s}
+html.js .reveal:not(.on){opacity:0;transform:translateY(18px)}
 .reveal.on{opacity:1;transform:none}
-@media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}
+@media (prefers-reduced-motion: reduce){html.js .reveal:not(.on){opacity:1;transform:none;transition:none}}
 
 /* responsive */
 @media (max-width:960px){
