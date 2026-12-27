@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.php
+Disallow: /login.php
+Disallow: /install.php
+
+Sitemap: https://www.sindutrans.id/sitemap.php

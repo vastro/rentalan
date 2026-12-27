@@ -1,0 +1,23 @@
+# Sindu Trans — konfigurasi Apache (Hostinger)
+DirectoryIndex index.php index.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Lindungi file konfigurasi & installer dari akses langsung
+<Files "config.php">
+  Require all denied
+</Files>
+
+# Berkas/folder nyata dilayani langsung (gambar, css, php file, dll.)
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Semua slug halaman diarahkan ke front controller
+RewriteRule ^(.+)$ index.php?slug=$1 [QSA,L]
+</IfModule>
+
+# opsional: paksa HTTPS (aktifkan dengan menghapus tanda # di 2 baris berikut)
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]

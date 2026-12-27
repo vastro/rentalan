@@ -1,0 +1,135 @@
+/* ================= Tambahan halaman multi-slug Sindu Trans ================= */
+
+/* logo gambar di navbar — ukuran lebar × tinggi diatur admin (default wide 275×80)
+   LATAR TRANSPARAN: tanpa background putih / padding / border — file PNG/WebP transparan tampil menyatu dengan warna navbar */
+.brand-img{width:275px;height:80px;object-fit:contain;object-position:left center;border-radius:10px;background:transparent;border:0;box-shadow:none;padding:0}
+/* navbar fleksibel agar logo besar tetap rapi */
+header nav{height:auto;min-height:74px;padding:9px 0}
+/* logo gambar di footer — ukuran lebar × tinggi diatur admin (default wide 180×55) — latar transparan */
+.f-logo-img{display:block;width:180px;height:55px;object-fit:contain;object-position:left center;border-radius:10px;background:transparent;border:0;box-shadow:none;padding:0;margin-bottom:10px}
+.f-brand{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+
+/* tombol "selengkapnya" untuk artikel terlipat di halaman detail */
+.more-toggle{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid var(--line);color:var(--navy);font-weight:700;font-size:.76rem;font-family:'Poppins',sans-serif;border-radius:999px;padding:6px 12px;cursor:pointer;transition:.2s}
+.more-toggle:hover{border-color:var(--accent);color:var(--accent-dark)}
+.more-toggle[hidden]{display:none}
+
+/* hero halaman dalam */
+.page-hero{background:linear-gradient(140deg,#0b1c3d 0%,#122f63 55%,#1c4488 100%);color:#fff;padding:150px 0 70px;position:relative;overflow:hidden}
+.page-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 85% 20%,rgba(249,115,22,.22),transparent 65%),radial-gradient(500px 280px at 10% 90%,rgba(59,130,246,.18),transparent 60%)}
+.page-hero .container{position:relative}
+.page-hero .eyebrow{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#ffd9bd}
+.page-hero h1{color:#fff;font-size:clamp(1.9rem,4vw,2.9rem);margin:16px 0 14px;max-width:820px}
+.page-hero p{color:#c9d6ee;font-size:1.04rem;max-width:720px}
+
+/* breadcrumb (di dalam hero) */
+.crumbs{font-size:.85rem;margin-bottom:24px;color:#93a3bd}
+.crumbs a,.crumbs b{color:#e6edfa;font-weight:600}
+.crumbs a:hover{color:var(--gold)}
+.crumbs span{margin:0 8px;color:#5b6f96}
+
+/* kartu dengan gambar (layanan & armada) */
+.card.svc{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s;position:relative}
+.card.svc:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+.card.svc .card-link{display:flex;flex-direction:column;gap:12px}
+.card-img{width:100%;height:180px;object-fit:cover;border-radius:12px}
+.card .cat{font-size:.85rem;color:var(--muted);font-weight:600}
+.card .more{margin-top:auto;font-weight:700;color:var(--accent-dark);font-size:.9rem}
+.card .more:hover{color:var(--accent)}
+
+/* tombol Chat WA di kartu layanan & armada */
+.card-actions{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card-actions .more{margin-top:0}
+.btn-wa-card{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#25d366;color:#fff;border-radius:999px;padding:8px 15px;font-weight:800;font-size:.83rem;font-family:'Poppins',sans-serif;line-height:1.3;box-shadow:0 6px 16px rgba(37,211,102,.35);transition:.25s}
+.btn-wa-card:hover{background:#1fbe5a;color:#fff;transform:translateY(-2px)}
+.btn-wa-card svg{width:15px;height:15px;flex-shrink:0}
+.card .price{display:inline-flex;align-items:center;background:#fff4ec;border:1px solid #ffd9bd;color:var(--accent-dark);border-radius:999px;padding:7px 14px;font-weight:800;font-size:.9rem;font-family:'Poppins',sans-serif;width:max-content}
+.card .price.big{font-size:1.05rem}
+
+/* kartu artikel (blog) — ringkasan bisa dilipat dengan tombol Selengkapnya */
+.card.post{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
+.card.post:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+.card.post h3{font-size:1.08rem;line-height:1.4}
+.card.post p{color:var(--muted);font-size:.93rem}
+.card.post .post-link{display:flex;flex-direction:column;gap:10px;color:inherit}
+.card.post .post-link:hover h3{color:var(--accent-dark)}
+
+/* artikel panjang di halaman detail & profil: dilipat dengan tombol Selengkapnya */
+section.foldable{position:relative;max-height:460px;overflow:hidden}
+section.foldable.open{max-height:none;overflow:visible}
+section.foldable::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(rgba(245,247,251,0),var(--bg) 82%);pointer-events:none}
+section.foldable.open::after{display:none}
+.fold-more{text-align:center;margin-top:16px}
+
+.center-cta{display:flex;justify-content:center;margin-top:36px}
+.center-cta .btn-row{justify-content:center}
+
+/* detail layanan/armada */
+.detail-wrap{display:grid;grid-template-columns:1.35fr .9fr;gap:40px;align-items:start;padding-top:10px}
+.detail-img{border-radius:24px;overflow:hidden;box-shadow:var(--shadow-lg);border:5px solid rgba(14,34,71,.08)}
+.detail-img img{width:100%;height:100%;min-height:320px;max-height:480px;object-fit:cover}
+.price-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:26px;display:flex;flex-direction:column;gap:14px;position:sticky;top:96px}
+.price-card h3{font-size:1.3rem}
+.price-card .cat{color:var(--muted);font-weight:600;font-size:.9rem;margin-top:-8px}
+.price-card ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.price-card li{padding-left:26px;position:relative;font-size:.93rem;color:var(--ink)}
+.price-card li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:6px;background:#ecfdf3;color:#16a34a;display:grid;place-items:center;font-size:.8rem;font-weight:800}
+.price-rows{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.prow{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;font-size:.93rem}
+.prow + .prow{border-top:1px solid var(--line)}
+.prow span{color:var(--muted)}
+.prow b{font-family:'Poppins',sans-serif;color:var(--navy);text-align:right}
+.mini-note{font-size:.78rem;color:var(--muted)}
+
+/* tipografi artikel */
+.article-body{max-width:860px;padding-top:26px;padding-bottom:10px}
+.article-body.narrow{max-width:800px}
+.article-body h2{font-size:clamp(1.35rem,2.4vw,1.75rem);margin:42px 0 16px;padding-top:18px;border-top:1px dashed var(--line)}
+.article-body h2:first-child{border-top:0;margin-top:10px;padding-top:0}
+.article-body h3{font-size:1.15rem;margin:26px 0 10px;color:var(--navy)}
+.article-body p{margin:0 0 16px;color:#2b3648}
+.article-body ul{margin:0 0 18px;color:#2b3648}
+.article-body li{margin-bottom:8px}
+.article-body strong{color:var(--navy)}
+.article-body img{border-radius:14px;margin:10px 0}
+
+/* reveal default aman */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.reveal.on{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* responsive */
+@media (max-width:960px){
+  .detail-wrap{grid-template-columns:1fr}
+  .price-card{position:static}
+}
+@media (max-width:720px){
+  .page-hero{padding:130px 0 50px}
+  .crumbs{padding-top:12px}
+  .card-img{height:150px}
+}
+
+/* logo di ponsel: tetap format wide, menyesuaikan lebar layar (var --logo-h-m dari admin) */
+@media (max-width:600px){
+  .brand-img{width:auto !important;height:var(--logo-h-m,48px) !important;max-width:52vw}
+  .f-logo-img{width:auto !important;height:max(30px,calc(var(--logo-h-m,48px) - 14px)) !important;max-width:60vw}
+}
+
+/* kartu layanan & armada: 2 kolom di layar ponsel */
+@media (max-width:600px){
+  .grid-3.grid-svc{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .grid-svc .card.svc{min-width:0;padding:14px;gap:10px;border-radius:14px}
+  .grid-svc .card.svc .card-link{min-width:0;gap:8px}
+  .grid-svc .card.svc .card-link .card-img{min-width:0}
+  .grid-svc .card-img{height:110px;border-radius:10px}
+  .grid-svc .card h3{font-size:.92rem}
+  .grid-svc .card p{font-size:.78rem}
+  .grid-svc .card .cat{font-size:.72rem}
+  .grid-svc .card .price{font-size:.78rem;padding:6px 11px;width:auto;max-width:100%;white-space:normal}
+  .grid-svc .card .more{font-size:.76rem}
+  .grid-svc .card-actions{flex-direction:column;align-items:stretch;gap:8px}
+  .grid-svc .btn-wa-card{padding:8px 10px;font-size:.76rem}
+  .grid-svc .btn-wa-card svg{width:14px;height:14px}
+  .table-card{overflow-x:auto}
+  .table-card table{min-width:480px}
+}
