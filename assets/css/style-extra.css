@@ -59,6 +59,8 @@ section.foldable{position:relative;max-height:460px;overflow:hidden}
 section.foldable.open{max-height:none;overflow:visible}
 section.foldable::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(rgba(245,247,251,0),var(--bg) 82%);pointer-events:none}
 section.foldable.open::after{display:none}
+/* lipatan berakhir tepat di bawah foto → gradasi pendek agar foto tidak tampak terpotong */
+section.foldable.fade-soft::after{height:56px;background:linear-gradient(rgba(245,247,251,0),var(--bg) 90%)}
 .fold-more{text-align:center;margin-top:16px}
 
 .center-cta{display:flex;justify-content:center;margin-top:36px}

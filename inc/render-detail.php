@@ -54,7 +54,7 @@ function page_service(array $sv): void {
 </div></section>
 <div class="article-fold">
 <section class="foldable"><div class="container article-body reveal">
-  <?= $sv['article'] ?>
+  <?= article_body_html($sv['article']) ?>
 </div></section>
 <div class="fold-more"><button type="button" class="more-toggle" hidden>Selengkapnya ↓</button></div>
 </div>
@@ -95,7 +95,7 @@ function page_vehicle(array $v): void {
 </div></section>
 <div class="article-fold">
 <section class="foldable"><div class="container article-body reveal">
-  <?= $v['article'] ?>
+  <?= article_body_html($v['article']) ?>
 </div></section>
 <div class="fold-more"><button type="button" class="more-toggle" hidden>Selengkapnya ↓</button></div>
 </div>
@@ -115,7 +115,7 @@ function page_article(array $p): void {
     page_hero('Artikel & Tips Sindu Trans', $p['title'], $p['excerpt'], [['Artikel', url('artikel')], [$p['title'], '']]); ?>
 <div class="article-fold">
 <section class="foldable"><div class="container article-body narrow reveal">
-  <?= $p['body'] ?>
+  <?= article_body_html($p['body']) ?>
 </div></section>
 <div class="fold-more"><button type="button" class="more-toggle" hidden>Selengkapnya ↓</button></div>
 </div>

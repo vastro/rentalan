@@ -160,10 +160,13 @@ Artikel blog di paket kini menyertakan **foto di dalam isi artikel** (13 foto,
 memakai tautan CDN eksternal sudah diganti foto Malioboro lokal.
 
 **Situs yang sudah online (tanpa install ulang):**
-1. Upload 3 file berikut ke `public_html` (File Manager, timpa yang lama):
+1. Upload 6 file berikut ke `public_html` (File Manager, timpa yang lama):
    - **`seed/seed_content.php`** — konten artikel terbaru beserta gambar
    - **`refresh-seed.php`** — utilitas sinkronisasi (file baru)
-   - **`assets/css/style-extra.css`** — gaya tampilan gambar di artikel
+   - **`assets/css/style-extra.css`** — gaya gambar di artikel + lipatan aman
+   - **`inc/helpers.php`** — path gambar artikel dibuat absolut (anti rusak)
+   - **`inc/render.php`** — lipatan "Selengkapnya" tidak memotong gambar di tengah
+   - **`inc/render-detail.php`** — gambar artikel selalu tampil di halaman detail
 2. Buka **`https://domain-anda.com/refresh-seed.php`** sekali — isi artikel di
    database akan ditimpa dengan versi terbaru (yang sudah bergambar).
 3. Segarkan situs (Ctrl+F5), cek beberapa halaman artikel.

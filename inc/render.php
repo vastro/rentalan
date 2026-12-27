@@ -134,11 +134,25 @@ document.getElementById('year').textContent = new Date().getFullYear();
 const burger = document.getElementById('burger');
 const navLinks = document.getElementById('navLinks');
 burger.addEventListener('click', () => navLinks.classList.toggle('open'));
-/* Toggle "selengkapnya" artikel panjang di halaman detail & profil — tombol hanya muncul bila artikel terlipat */
+/* Toggle "selengkapnya" artikel panjang di halaman detail & profil — tombol hanya muncul bila artikel terlipat.
+   Pemangkasan aman: batas lipatan digeser ke bawah blok terakhir yang muat penuh,
+   agar gambar (figure) tidak pernah terpotong di tengah oleh lipatan + gradasi. */
 document.querySelectorAll('.article-fold').forEach(w => {
   const el = w.querySelector('section.foldable');
   const btn = w.querySelector('.fold-more .more-toggle');
   if (!el || !btn) return;
+  const body = el.querySelector('.article-body');
+  if (body && el.scrollHeight > 460) {
+    let cut = 0, lastImg = false;
+    body.querySelectorAll(':scope > *').forEach(ch => {
+      const bottom = ch.offsetTop + ch.offsetHeight;
+      if (bottom <= 436) { cut = bottom; lastImg = !!(ch.querySelector && ch.querySelector('img')) || ch.tagName === 'IMG'; }
+    });
+    if (cut > 120) {
+      el.style.maxHeight = (cut + 8) + 'px';
+      if (lastImg) el.classList.add('fade-soft');
+    }
+  }
   if (el.scrollHeight > el.clientHeight + 4) {
     btn.hidden = false;
     btn.addEventListener('click', () => {
@@ -674,7 +688,7 @@ function page_tentang(): void {
 </div></section>
 <div class="article-fold">
 <section class="foldable"><div class="container article-body reveal">
-  <?= s('about_article') /* teks profil — diedit lewat admin panel */ ?>
+  <?= article_body_html(s('about_article')) /* teks profil — diedit lewat admin panel */ ?>
 </div></section>
 <div class="fold-more"><button type="button" class="more-toggle" hidden>Selengkapnya ↓</button></div>
 </div>

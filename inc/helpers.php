@@ -112,6 +112,17 @@ function img(string $path): string {
     return $u;
 }
 
+/** HTML isi artikel: path gambar relatif (src="assets/...") dijadikan absolut
+    + cache-buster agar gambar selalu tampil di URL mana pun (detail, subfolder, admin). */
+function article_body_html(string $html): string {
+    if ($html === '' || !str_contains($html, '<img')) return $html;
+    return preg_replace_callback('#(<img[^>]*?\ssrc=")([^"]+)("#)i', function ($m) {
+        $src = $m[2];
+        if (preg_match('#^(https?://|/)#', $src)) return $m[1] . $src . $m[3];
+        return $m[1] . img($src) . $m[3];
+    }, $html);
+}
+
 /** Ukuran logo (px) dari setting — tinggi 20–120, lebar 60–600, agar layout tidak rusak. */
 function px_setting(string $key, int $fallback, int $min = 20, int $max = 120): int {
     $v = (int) s($key, (string) $fallback);
