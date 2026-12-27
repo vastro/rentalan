@@ -160,10 +160,12 @@ Artikel blog di paket kini menyertakan **foto di dalam isi artikel** (13 foto,
 memakai tautan CDN eksternal sudah diganti foto Malioboro lokal.
 
 **Situs yang sudah online (tanpa install ulang):**
-1. Upload 6 file berikut ke `public_html` (File Manager, timpa yang lama):
+1. Upload 8 file berikut ke `public_html` (File Manager, timpa yang lama):
    - **`seed/seed_content.php`** — konten artikel terbaru beserta gambar
    - **`refresh-seed.php`** — utilitas sinkronisasi (file baru)
    - **`assets/css/style-extra.css`** — gaya gambar di artikel + lipatan aman
+   - **`assets/css/admin.css`** — gaya gambar di editor admin
+   - **`admin.php`** — tombol Edit diperbaiki + tombol Gambar (upload) di editor
    - **`inc/helpers.php`** — path gambar artikel dibuat absolut (anti rusak)
    - **`inc/render.php`** — lipatan "Selengkapnya" tidak memotong gambar di tengah
    - **`inc/render-detail.php`** — gambar artikel selalu tampil di halaman detail
@@ -177,6 +179,31 @@ memakai tautan CDN eksternal sudah diganti foto Malioboro lokal.
 > mengedit isi artikel tertentu lewat admin, isi editan itu akan kembali ke
 > versi paket — salin dulu bila perlu.
 
+
+### 4.3 Tombol Edit Diperbaiki + Upload Gambar Lewat Editor Admin
+
+**Tombol Edit yang tadinya rusak.** Sebelumnya, klik **Edit** pada daftar
+Layanan/Armada/Artikel selalu membuka form kosong "Tambah …" (salah membaca
+parameter `edit` di URL). Kalau form kosong itu disimpan, artikel lama bisa
+tergantikan isi kosong / tercipta artikel duplikat. Sekarang tombol Edit
+**membuka form berisi data asli** dan aman dipakai.
+
+**Menambahkan gambar ke artikel (admin):**
+1. Buka **Admin → Artikel → Edit** (atau saat menulis artikel baru).
+2. Letakkan kursor di posisi yang diinginkan, klik tombol **Gambar** pada toolbar.
+3. Pilih file PNG/JPG/WebP (maks 3MB) dari komputer — gambar terupload ke
+   folder `uploads/` lalu tersisip sebagai blok gambar beserta keterangan
+   (figcaption) yang bisa Anda ketik ulang langsung di editor.
+4. Klik **Simpan Artikel**. Gambar otomatis tampil di halaman detail artikel.
+
+Tombol **HTML** pada toolbar kini berfungsi (berganti Visual ↔ kode HTML) untuk
+pengeditan tingkat lanjut. Bila Anda menekan **Simpan** saat isi masih kosong,
+muncul konfirmasi dulu — mencegah isi artikel terhapus tanpa sengaja.
+
+**Mengembalikan 10 artikel standar yang isinya hilang/berkurang:** jalankan
+`refresh-seed.php` sekali (lihat bagian 4.2 langkah 2–4). Artikel yang hilang
+dibuat ulang, isi artikel lama ditimpa versi lengkap yang sudah bergambar.
+Artikel duplikat hasil salah simpan bisa dihapus di daftar Artikel.
 
 ## 5. Setelah Instalasi — Checklist
 

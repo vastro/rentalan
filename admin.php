@@ -19,6 +19,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $action = (string) ($_POST['action'] ?? '');
 
+    /* Upload gambar dari editor artikel (AJAX) — balas JSON tanpa redirect.
+       Berhasil → {ok:true, url:"/uploads/....jpg"} — path absolut, tampil di situs & admin. */
+    if ($action === 'upload_image') {
+        header('Content-Type: application/json; charset=utf-8');
+        $p = handle_upload('image_file', ['png', 'jpg', 'jpeg', 'webp']);
+        if ($p !== null) {
+            echo json_encode(['ok' => true, 'url' => url($p)]);
+        } else {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'err' => 'Upload gagal. Gunakan file PNG/JPG/WebP maksimal 3MB.']);
+        }
+        exit;
+    }
+
     if ($action === 'save_settings') {
         foreach (['site_title', 'tagline', 'phone_display', 'whatsapp_number', 'email', 'address',
                   'hours', 'hero_title', 'hero_lead', 'about_article',
@@ -179,6 +193,8 @@ function rt_toolbar(): void { ?>
   <button type="button" data-cmd="insertUnorderedList" title="Daftar poin">• List</button>
   <button type="button" data-cmd="insertOrderedList" title="Daftar bernomor">1. List</button>
   <button type="button" data-cmd="link" title="Sisipkan tautan">Tautan</button>
+  <button type="button" class="rt-img" title="Upload gambar dari komputer & sisipkan ke artikel">Gambar</button>
+  <input type="file" accept="image/png,image/jpeg,image/webp" class="rt-imgfile" hidden>
   <button type="button" data-cmd="removeFormat" title="Bersihkan format">✕ Fmt</button>
   <button type="button" data-cmd="undo" title="Urungkan">↶</button>
   <button type="button" data-cmd="redo" title="Ulangi">↷</button>
@@ -188,7 +204,7 @@ function rt_toolbar(): void { ?>
 <?php }
 
 $tab = (string) ($_GET['tab'] ?? 'dashboard');
-$editId = (int) ($_GET['id'] ?? 0);
+$editId = (int) ($_GET['edit'] ?? ($_GET['id'] ?? 0)); /* tombol Edit mengirim &edit=<id> */
 
 function cnt(string $t): int { return (int) db()->query("SELECT COUNT(*) FROM $t")->fetchColumn(); }
 
@@ -575,17 +591,54 @@ document.querySelectorAll('.rt').forEach(wrap => {
   if (htmlBtn) htmlBtn.addEventListener('click', ev => {
     ev.preventDefault();
     if (src.hidden) {
-      view.innerHTML = src.value;
-      src.hidden = true; view.style.display = 'block';
-      htmlBtn.textContent = 'HTML';
-    } else {
+      /* mode visual → tampilkan kode HTML */
       sync();
       src.hidden = false; view.style.display = 'none';
       htmlBtn.textContent = 'Visual';
+    } else {
+      /* mode HTML → kembali ke visual */
+      view.innerHTML = src.value;
+      src.hidden = true; view.style.display = '';
+      htmlBtn.textContent = 'HTML';
     }
   });
+  /* Upload gambar dari komputer → tersimpan di uploads/ → disisipkan sebagai <figure> */
+  const imgBtn = wrap.querySelector('.rt-img');
+  const imgFile = wrap.querySelector('.rt-imgfile');
+  if (imgBtn && imgFile) {
+    imgBtn.addEventListener('click', ev => { ev.preventDefault(); imgFile.click(); });
+    imgFile.addEventListener('change', () => {
+      const file = imgFile.files[0];
+      imgFile.value = '';
+      if (!file) return;
+      const old = imgBtn.textContent;
+      imgBtn.textContent = 'Mengunggah…';
+      const csrfEl = (wrap.closest('form') || document).querySelector('input[name="csrf"]');
+      const fd = new FormData();
+      fd.append('action', 'upload_image');
+      fd.append('csrf', csrfEl ? csrfEl.value : '');
+      fd.append('image_file', file);
+      fetch('admin.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(j => {
+          imgBtn.textContent = old;
+          if (!j.ok) { alert(j.err || 'Upload gambar gagal.'); return; }
+          view.focus();
+          const html = '<figure><img src="' + j.url + '" class="a-img" alt="gambar artikel"><figcaption>Keterangan gambar — klik untuk mengedit</figcaption></figure>';
+          if (!document.execCommand('insertHTML', false, html)) view.insertAdjacentHTML('beforeend', html);
+          sync();
+        })
+        .catch(() => { imgBtn.textContent = old; alert('Upload gambar gagal — periksa koneksi lalu coba lagi.'); });
+    });
+  }
   const form = wrap.closest('form');
-  if (form) form.addEventListener('submit', sync);
+  if (form) form.addEventListener('submit', ev => {
+    sync();
+    /* Cegah kehilangan isi: konfirmasi bila artikel disimpan dalam keadaan kosong */
+    if ((src.name === 'body' || src.name === 'article' || src.name === 'about_article') && !src.value.trim()) {
+      if (!confirm('Isi artikel masih kosong — yakin ingin menyimpan? Isi lama yang sudah ada di situs akan hilang.')) ev.preventDefault();
+    }
+  });
 });
 /* Pratinjau ukuran logo header/footer (lebar × tinggi) mengikuti input angka (langsung) */
 const clampV = (v, min, max, d) => Math.max(min, Math.min(max, parseInt(v, 10) || d));
